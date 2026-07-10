@@ -1,33 +1,94 @@
 import { useData } from "../dataProvidor/DataProvidor";
-import { currencyToCountry } from "../utils/currencyToCountry";
+import { currencyToCountry, currencyToFlag } from "../utils/currencyToCountry";
 
 const RatesTable = () => {
   const { rates, loading, error } = useData();
 
-  if (loading) return <p>Loading rates...</p>;
-  if (error) return <p>Error: {error}</p>;
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64 bg-slate-950">
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500"></div>
+        <p className="ml-3 text-slate-400 font-medium">
+          Loading exchange rates...
+        </p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-4 mb-4 text-sm text-red-400 bg-red-950/40 border border-red-900 rounded-xl max-w-md mx-auto text-center">
+        <span className="font-semibold">Error:</span> {error}
+      </div>
+    );
+  }
+
   if (!rates) return null;
 
   return (
-    <table>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Country</th>
-          <th>Currency</th>
-          <th>Rates</th>
-        </tr>
-      </thead>
-      <tbody>
-        {Object.entries(rates.rates).map(([code, value]) => (
-          <tr key={code}>
-            <td>{currencyToCountry[code] ?? "-"}</td>
-            <td>{code}</td>
-            <td>{value} </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    // Changed overall page wrapper to deep gray/black
+    <div className="w-full min-h-screen bg-slate-950 text-slate-100 p-6 md:p-12">
+      <div className="max-w-5xl mx-auto">
+        {/* Search Bar */}
+        <div className="mb-6">
+          <input type="text" 
+            placeholder="Search by Country..."
+            className="border w-full rounded-2xl p-2 pl-4"
+          />
+        </div>
+
+        {/* Dashboard Card Wrapper */}
+        <div className="overflow-hidden bg-slate-900 border border-slate-800/80 rounded-2xl shadow-2xl">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-slate-800/40 border-b border-slate-800 text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                  <th className="py-4 px-6">Date</th>
+                  <th className="py-4 px-6">Country</th>
+                  <th className="py-4 px-6">Currency</th>
+                  <th className="py-4 px-6 text-right">Rates</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                {Array.isArray(rates) &&
+                  rates.map((item, index) => (
+                    <tr
+                      key={index}
+                      className="hover:bg-slate-800/20 transition-colors duration-150 ease-in-out"
+                    >
+                      <td className="py-4 px-6 text-sm whitespace-nowrap text-slate-500">
+                        {item.date}
+                      </td>
+                      <td className="py-4 px-6 font-medium text-slate-200">
+                        <div className="flex items-center gap-3">
+                          <span
+                            className="text-xl leading-none"
+                            role="img"
+                            aria-label="flag"
+                          >
+                            {currencyToFlag[item.quote]}
+                          </span>
+                          <span>
+                            {currencyToCountry[item.quote] ?? "Unknown"}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-4 px-6">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                          {item.quote}
+                        </span>
+                      </td>
+                      <td className="py-4 px-6 text-right font-mono font-semibold text-emerald-400 text-base">
+                        {parseFloat(item.rate).toFixed(4)}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 

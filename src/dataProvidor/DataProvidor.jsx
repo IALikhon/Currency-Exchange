@@ -13,12 +13,14 @@ const DataProvidor = ({ children }) => {
   useEffect(() => {
     const api = "https://api.frankfurter.dev/v2/rates";
 
+    
+
     const fetchData = async () => {
       try {
         const res = await fetch(api);
 
         if (!res.ok) {
-          throw new Error(`ERROR || Status ${(await res).status}`);
+          throw new Error(`ERROR || Status ${res.status}`);
         }
 
         const data = await res.json();
