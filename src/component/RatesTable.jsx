@@ -1,9 +1,34 @@
+import { useEffect, useState } from "react";
 import { useData } from "../dataProvidor/DataProvidor";
 import { currencyToCountry, currencyToFlag } from "../utils/currencyToCountry";
 
 const RatesTable = () => {
   const { rates, loading, error } = useData();
 
+  const [query, setQuery] = useState("");
+  const [debounce, setDebounce] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebounce(query);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  // 1. SAFE FILTERING: Uses ?. so it NEVER crashes even if rates is null
+  const filtered =
+    rates?.filter((rate) => {
+      const countryName = currencyToCountry[rate.quote]?.toLowerCase() || "";
+      const currncyCode = rate.quote?.toLowerCase() || "";
+      const searchTerm = debounce.toLowerCase();
+
+      return (
+        countryName.includes(searchTerm) || currncyCode.includes(searchTerm)
+      );
+    }) || []; // Defaults to an empty array if rates is null
+
+  // 2. STATUS GUARDS
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64 bg-slate-950">
@@ -26,32 +51,38 @@ const RatesTable = () => {
   if (!rates) return null;
 
   return (
-    // Changed overall page wrapper to deep gray/black
     <div className="w-full min-h-screen bg-slate-950 text-slate-100 p-6 md:p-12">
       <div className="max-w-5xl mx-auto">
         {/* Search Bar */}
         <div className="mb-6">
-          <input type="text" 
-            placeholder="Search by Country..."
-            className="border w-full rounded-2xl p-2 pl-4"
+          <input
+            type="text"
+            placeholder="Search by Country or Currency..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="w-full rounded-2xl p-3 pl-5 bg-slate-900 border border-slate-800 text-slate-100 focus:outline-none focus:border-blue-500 transition"
           />
         </div>
 
         {/* Dashboard Card Wrapper */}
         <div className="overflow-hidden bg-slate-900 border border-slate-800/80 rounded-2xl shadow-2xl">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-800/40 border-b border-slate-800 text-slate-400 text-xs font-semibold uppercase tracking-wider">
-                  <th className="py-4 px-6">Date</th>
-                  <th className="py-4 px-6">Country</th>
-                  <th className="py-4 px-6">Currency</th>
-                  <th className="py-4 px-6 text-right">Rates</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60 text-slate-300">
-                {Array.isArray(rates) &&
-                  rates.map((item, index) => (
+            {filtered.length === 0 ? (
+              <div className="p-8 text-center text-slate-500">
+                No results found.
+              </div>
+            ) : (
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-slate-800/40 border-b border-slate-800 text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                    <th className="py-4 px-6">Date</th>
+                    <th className="py-4 px-6">Country</th>
+                    <th className="py-4 px-6">Currency</th>
+                    <th className="py-4 px-6 text-right">Rates</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                  {filtered.map((item, index) => (
                     <tr
                       key={index}
                       className="hover:bg-slate-800/20 transition-colors duration-150 ease-in-out"
@@ -83,8 +114,9 @@ const RatesTable = () => {
                       </td>
                     </tr>
                   ))}
-              </tbody>
-            </table>
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
       </div>
