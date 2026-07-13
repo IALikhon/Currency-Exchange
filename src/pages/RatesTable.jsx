@@ -4,7 +4,6 @@ import { currencyToCountry, currencyToFlag } from "../utils/currencyToCountry";
 import { X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-
 const RatesTable = () => {
   const { rates, loading, error } = useData();
   const navigate = useNavigate();
@@ -91,7 +90,7 @@ const RatesTable = () => {
                     <th className="py-4 px-6">Date</th>
                     <th className="py-4 px-6">Country</th>
                     <th className="py-4 px-6">Currency</th>
-                    <th className="py-4 px-6 text-right">Rates</th>
+                    <th className="py-4 px-6 text-right">&euro;Rates</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 text-slate-300 cursor-pointer">
@@ -126,7 +125,7 @@ const RatesTable = () => {
                         </span>
                       </td>
                       <td className="py-4 px-6 text-right font-mono font-semibold text-emerald-400 text-base">
-                        {parseFloat(item.rate).toFixed(4)}
+                        &euro;{parseFloat(item.rate).toFixed(4)}
                       </td>
                     </tr>
                   ))}
